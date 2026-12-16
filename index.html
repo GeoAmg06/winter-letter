@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>Новогодняя открытка</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:1.2rem;background:radial-gradient(ellipse at 50% 30%,#7a2c40,#38101f 65%,#230c17);color:#fff0d4;font:1rem/1.55 system-ui,sans-serif}
+main{width:min(100%,28rem);padding:2.1rem 1.15rem;text-align:center;border:1px solid #ebc786;border-radius:1.1rem;box-shadow:0 12px 40px #190914a0,inset 0 0 0 4px #f4c66b24;background:#591b31}
+h1{font:italic 600 clamp(1.7rem,8vw,2.4rem)/1.14 Georgia,serif;margin:.45rem 0 .75rem}
+i{font-style:normal;color:#f6cb86;font-size:1.3rem}
+p{margin:.5rem 0;color:#ffe1b9}
+</style></head>
+<body><main><i aria-hidden="true">❄ ✦ ❄</i><h1>Письмо для тебя</h1><p id="status" role="status">Открываю открытку…</p><noscript>Для открытки нужен JavaScript.</noscript></main>
+<script>
+(async()=>{
+ const status=document.getElementById('status');
+ const token=location.hash.slice(1);
+ if(!/^[A-Za-z0-9_-]{43}$/.test(token)){
+  status.textContent='Открой полную ссылку из подарка или отсканируй QR ещё раз.';
+  return;
+ }
+ if(!globalThis.crypto?.subtle||!globalThis.DecompressionStream){
+  status.textContent='Открой ссылку в актуальном Safari или Chrome.';
+  return;
+ }
+ try{
+  const bytes=Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+  const key=await crypto.subtle.importKey('raw',bytes,{name:'AES-GCM'},false,['decrypt']);
+  bytes.fill(0);
+  const response=await fetch('./gift.bin',{referrerPolicy:'no-referrer',redirect:'error'});
+  if(!response.ok)throw Error('missing');
+  const enc=new Uint8Array(await response.arrayBuffer());
+  const zip=await crypto.subtle.decrypt({name:'AES-GCM',iv:enc.subarray(0,12)},key,enc.subarray(12));
+  const stream=new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const html=await new Response(stream).text();
+  document.open();document.write(html);document.close();
+ }catch{
+  status.textContent='Не удалось открыть открытку. Проверь интернет, затем снова отсканируй QR.';
+ }
+})();
+</script></body></html>
