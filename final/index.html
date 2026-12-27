@@ -29,7 +29,7 @@ p{margin:.5rem 0;color:#ffe1b9}
   const bytes=Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
   const key=await crypto.subtle.importKey('raw',bytes,{name:'AES-GCM'},false,['decrypt']);
   bytes.fill(0);
-  const response=await fetch('./gift.bin',{referrerPolicy:'no-referrer',redirect:'error'});
+  const response=await fetch('./gift.bin?v=3',{cache:'no-store',referrerPolicy:'no-referrer',redirect:'error'});
   if(!response.ok)throw Error('missing');
   const enc=new Uint8Array(await response.arrayBuffer());
   const zip=await crypto.subtle.decrypt({name:'AES-GCM',iv:enc.subarray(0,12)},key,enc.subarray(12));
